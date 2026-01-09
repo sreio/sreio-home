@@ -24,11 +24,20 @@
   <meta name="twitter:title" content="Sreio - Developer · Creator · Dreamer" />
   <meta name="twitter:description" content="Sreio的个人主页 - 开发者、创作者、追梦人。" />
 
-  <!-- Fonts -->
+  <!-- Fonts - 优化加载策略 -->
+  <!-- Preconnect 提前建立连接 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <!-- 预加载关键字体权重 (400, 600) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+  <!-- 非阻塞加载完整字体集 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"
+    media="print" onload="this.media='all'">
+  <!-- 回退方案：无 JavaScript 时的样式 -->
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet">
+  </noscript>
 
   <!-- Theme Color -->
   <meta name="theme-color" content="#0f0f1a" />

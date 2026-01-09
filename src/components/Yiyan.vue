@@ -49,7 +49,7 @@ export default defineComponent({
         hitokoto.value = response.data;
         hitokotoText.value = response.data.hitokoto;
       } catch (error) {
-        if (axios.isAxiosError && (error.code === 'ECONNABORTED' || error.message?.includes('timeout'))) {
+        if (axios.isAxiosError(error) && (error.code === 'ECONNABORTED' || error.message?.includes('timeout'))) {
           hitokoto.value = { hitokoto: DEFAULT_TEXT, from: '', from_who: '' };
           hitokotoText.value = DEFAULT_TEXT;
         } else {
@@ -174,6 +174,67 @@ export default defineComponent({
 .refresh-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ===== 暗色模式样式 ===== */
+:global(.dark) .hitokoto-card,
+:global(.dark-mode) .hitokoto-card {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(96, 165, 250, 0.2);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:global(.dark) .hitokoto-card:hover,
+:global(.dark-mode) .hitokoto-card:hover {
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 8px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:global(.dark) .quote-mark,
+:global(.dark-mode) .quote-mark {
+  color: rgba(96, 165, 250, 0.25);
+}
+
+:global(.dark) .hitokoto-text,
+:global(.dark-mode) .hitokoto-text {
+  color: #e2e8f0;
+}
+
+:global(.dark) .hitokoto-detail,
+:global(.dark-mode) .hitokoto-detail {
+  color: #94a3b8;
+}
+
+:global(.dark) .from,
+:global(.dark-mode) .from {
+  color: #60a5fa;
+}
+
+:global(.dark) .author,
+:global(.dark-mode) .author {
+  color: #64748b;
+}
+
+:global(.dark) .divider,
+:global(.dark-mode) .divider {
+  color: rgba(96, 165, 250, 0.5);
+}
+
+:global(.dark) .refresh-btn,
+:global(.dark-mode) .refresh-btn {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #60a5fa;
+}
+
+:global(.dark) .refresh-btn:hover:not(:disabled),
+:global(.dark-mode) .refresh-btn:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.25);
 }
 
 @media (max-width: 768px) {

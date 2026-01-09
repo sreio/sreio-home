@@ -1,0 +1,33 @@
+# Security Headers for GitHub Pages / Netlify / Cloudflare Pages
+# 注意：GitHub Pages 不直接支持 _headers 文件，但可用于 Netlify/Cloudflare
+
+/*
+  # 内容安全策略 (CSP)
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://v1.hitokoto.cn https://fonts.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  
+  # 防止点击劫持
+  X-Frame-Options: DENY
+  
+  # 防止内容类型嗅探
+  X-Content-Type-Options: nosniff
+  
+  # XSS 保护
+  X-XSS-Protection: 1; mode=block
+  
+  # 引用策略
+  Referrer-Policy: strict-origin-when-cross-origin
+  
+  # 权限策略
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+
+# 静态资源长期缓存
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 字体文件缓存
+*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML 文件不缓存
+/*.html
+  Cache-Control: no-cache, no-store, must-revalidate

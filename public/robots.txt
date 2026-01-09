@@ -1,0 +1,11 @@
+# Robots.txt for sreio.com
+# 允许所有搜索引擎抓取
+
+User-agent: *
+Allow: /
+
+# 站点地图位置
+Sitemap: https://sreio.com/sitemap.xml
+
+# 限制抓取频率（可选，部分爬虫支持）
+Crawl-delay: 1

@@ -1,22 +1,72 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import Yiyan from './components/Yiyan.vue'
 
 const currentYear = new Date().getFullYear()
 const mouseX = ref(0)
 const mouseY = ref(0)
 
+// 使用 RAF 节流优化鼠标跟随效果
+let rafId = null
+let targetX = 0
+let targetY = 0
+
 const handleMouseMove = (e) => {
-  mouseX.value = e.clientX
-  mouseY.value = e.clientY
+  targetX = e.clientX
+  targetY = e.clientY
+  
+  if (!rafId) {
+    rafId = requestAnimationFrame(() => {
+      mouseX.value = targetX
+      mouseY.value = targetY
+      rafId = null
+    })
+  }
+}
+
+// 暗色模式支持
+const isDarkMode = ref(false)
+
+const toggleDarkMode = () => {
+  isDarkMode.value = !isDarkMode.value
+  document.documentElement.classList.toggle('dark', isDarkMode.value)
+  localStorage.setItem('darkMode', isDarkMode.value ? 'dark' : 'light')
+}
+
+const initDarkMode = () => {
+  // 优先读取用户保存的偏好
+  const savedMode = localStorage.getItem('darkMode')
+  if (savedMode) {
+    isDarkMode.value = savedMode === 'dark'
+  } else {
+    // 跟随系统偏好
+    isDarkMode.value = window.matchMedia('(prefers-color-scheme: dark)').matches
+  }
+  document.documentElement.classList.toggle('dark', isDarkMode.value)
+}
+
+// 监听系统主题变化
+const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+const handleSystemThemeChange = (e) => {
+  // 仅当用户未手动设置时才跟随系统
+  if (!localStorage.getItem('darkMode')) {
+    isDarkMode.value = e.matches
+    document.documentElement.classList.toggle('dark', isDarkMode.value)
+  }
 }
 
 onMounted(() => {
   window.addEventListener('mousemove', handleMouseMove)
+  mediaQuery.addEventListener('change', handleSystemThemeChange)
+  initDarkMode()
 })
 
 onUnmounted(() => {
   window.removeEventListener('mousemove', handleMouseMove)
+  mediaQuery.removeEventListener('change', handleSystemThemeChange)
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+  }
 })
 
 const socialLinks = [
@@ -26,7 +76,32 @@ const socialLinks = [
 </script>
 
 <template>
-  <div class="app-container">
+  <div class="app-container" :class="{ 'dark-mode': isDarkMode }">
+    <!-- 暗色模式切换按钮 -->
+    <button 
+      class="theme-toggle" 
+      @click="toggleDarkMode" 
+      :title="isDarkMode ? '切换到亮色模式' : '切换到暗色模式'"
+      aria-label="切换主题模式"
+    >
+      <!-- 太阳图标 (亮色模式显示) -->
+      <svg v-if="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <!-- 月亮图标 (暗色模式显示) -->
+      <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+
     <!-- 动态背景 -->
     <div class="bg-gradient"></div>
     <div class="bg-pattern"></div>
@@ -90,6 +165,39 @@ const socialLinks = [
 </template>
 
 <style scoped>
+/* ===== 主题切换按钮 ===== */
+.theme-toggle {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+}
+
+.theme-toggle:hover {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
 .app-container {
   min-height: 100vh;
   display: flex;
@@ -98,6 +206,7 @@ const socialLinks = [
   justify-content: center;
   position: relative;
   overflow: hidden;
+  transition: background-color 0.4s ease;
 }
 
 /* 背景效果 - 白色为主，蓝色点缀 */
@@ -110,6 +219,7 @@ const socialLinks = [
     radial-gradient(ellipse at 50% 100%, rgba(147, 197, 253, 0.1) 0%, transparent 60%),
     linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%);
   z-index: -3;
+  transition: background 0.4s ease;
 }
 
 .bg-pattern {
@@ -119,6 +229,7 @@ const socialLinks = [
     radial-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px);
   background-size: 40px 40px;
   z-index: -2;
+  transition: background-image 0.4s ease;
 }
 
 .cursor-glow {
@@ -130,7 +241,7 @@ const socialLinks = [
   pointer-events: none;
   transform: translate(-50%, -50%);
   z-index: -1;
-  transition: opacity 0.3s;
+  transition: background 0.4s ease;
 }
 
 /* 浮动装饰 */
@@ -146,6 +257,7 @@ const socialLinks = [
   border-radius: 50%;
   opacity: 0.4;
   filter: blur(60px);
+  transition: background 0.4s ease;
 }
 
 .shape-1 {
@@ -223,6 +335,7 @@ const socialLinks = [
     0 4px 12px rgba(0, 0, 0, 0.05),
     inset 0 -2px 6px rgba(59, 130, 246, 0.1);
   border: 2px solid rgba(59, 130, 246, 0.1);
+  transition: all 0.4s ease;
 }
 
 .avatar-text {
@@ -247,6 +360,7 @@ const socialLinks = [
   -webkit-text-fill-color: transparent;
   background-clip: text;
   text-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+  transition: all 0.4s ease;
 }
 
 .site-subtitle {
@@ -254,6 +368,7 @@ const socialLinks = [
   color: #64748b;
   font-weight: 400;
   letter-spacing: 0.15em;
+  transition: color 0.4s ease;
 }
 
 /* 一言区域 */
@@ -320,10 +435,93 @@ const socialLinks = [
   color: #94a3b8;
   font-size: 0.85rem;
   background: linear-gradient(to top, rgba(248, 250, 252, 0.95), transparent);
+  transition: all 0.4s ease;
+}
+
+/* ===== 暗色模式样式 ===== */
+.dark-mode .theme-toggle {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .theme-toggle:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #60a5fa;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+}
+
+.dark-mode .bg-gradient {
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(37, 99, 235, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+}
+
+.dark-mode .bg-pattern {
+  background-image: 
+    radial-gradient(rgba(96, 165, 250, 0.06) 1px, transparent 1px);
+}
+
+.dark-mode .cursor-glow {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+}
+
+.dark-mode .shape-1 {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(37, 99, 235, 0.3));
+}
+
+.dark-mode .shape-2 {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(96, 165, 250, 0.25));
+}
+
+.dark-mode .shape-3 {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(59, 130, 246, 0.22));
+}
+
+.dark-mode .title-gradient {
+  background: linear-gradient(135deg, #e2e8f0 0%, #60a5fa 50%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 60px rgba(59, 130, 246, 0.4);
+}
+
+.dark-mode .site-subtitle {
+  color: #94a3b8;
+}
+
+.dark-mode .social-link {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(96, 165, 250, 0.2);
+  color: #cbd5e1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .social-link:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(96, 165, 250, 0.4);
+  color: #60a5fa;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
+}
+
+.dark-mode .site-footer {
+  color: #64748b;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.95), transparent);
 }
 
 /* 响应式 */
 @media (max-width: 768px) {
+  .theme-toggle {
+    top: 1rem;
+    right: 1rem;
+    width: 40px;
+    height: 40px;
+  }
+
   .site-title {
     font-size: 2.5rem;
   }

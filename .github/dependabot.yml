@@ -1,0 +1,45 @@
+# Dependabot 自动依赖更新配置
+# 文档: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+
+version: 2
+updates:
+  # npm 包更新
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    # 限制每次 PR 数量
+    open-pull-requests-limit: 5
+    # 版本更新策略
+    versioning-strategy: "increase"
+    # 提交信息前缀
+    commit-message:
+      prefix: "chore(deps)"
+    # 标签
+    labels:
+      - "dependencies"
+      - "automated"
+    # 审核者
+    # reviewers:
+    #   - "sreio"
+    # 忽略的依赖（如需）
+    # ignore:
+    #   - dependency-name: "some-package"
+    #     versions: ["4.x", "5.x"]
+    
+  # GitHub Actions 更新
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - "ci"
+      - "automated"
